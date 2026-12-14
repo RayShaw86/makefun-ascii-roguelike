@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>When the Mountain Calls</title>
+<style>body{background:#111;color:#ddd;font-family:monospace;text-align:center}pre{font-size:20px;line-height:1.1}</style>
+<h2>When the Mountain Calls</h2><p>Arrows/WASD move · recover the relic (*) · gear (!) lets you pass the beast (B) · death ends the run</p>
+<pre id=g></pre><p id=s></p>
+<script>
+// Seeded ASCII roguelike: adventurer @, relic quest, gear gates beast.
+let seed=7,rnd=()=>seed=(seed*1103515245+12345)%2147483648,map=[],px=1,py=1,hp=10,gear=false,relic=false,turn=0;
+for(let y=0;y<15;y++){map[y]=[];for(let x=0;x<31;x++)map[y][x]=(x==0||y==0||x==30||y==14||rnd()%9==0)?'#':'.'}
+map[1][1]='.';map[13][29]='*';map[7][15]='!';map[12][28]='B';map[3][25]='^';
+function draw(){let o='';for(let y=0;y<15;y++){for(let x=0;x<31;x++)o+=(x==px&&y==py)?'@':map[y][x];o+='\n'}
+g.textContent=o;s.textContent=`HP ${hp} Turn ${turn} Gear ${gear?'yes':'no'} Relic ${relic?'yes':'no'} — clue: the relic glints south-east.`}
+addEventListener('keydown',e=>{let d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];if(!d||hp<=0)return;
+let nx=px+d[0],ny=py+d[1],c=map[ny][nx];if(c=='#')return;turn++;
+if(c=='B'&&!gear){hp-=4;s.textContent='The beast mauls you — find gear first!'}
+if(c=='^')hp-=2;if(c=='!'){gear=true;map[ny][nx]='.'}if(c=='*'){relic=true;map[ny][nx]='.'}
+px=nx;py=ny;draw();if(relic&&px<3&&py<3)s.textContent='You escaped with the relic. You win!';if(hp<=0)s.textContent='Death ends the run. Refresh to retry.'});
+draw();
+</script>
